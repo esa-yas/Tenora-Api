@@ -5,7 +5,9 @@ WORKDIR /app
 COPY package.json package-lock.json /app/
 RUN npm ci --no-audit --no-fund
 
-COPY tsconfig.json src/ /app/
+COPY tsconfig.json /app/
+COPY src/ /app/src/
+
 RUN npm run build
 
 FROM node:20.11.1-alpine3.19
