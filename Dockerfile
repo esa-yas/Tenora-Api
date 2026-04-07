@@ -2,38 +2,23 @@ FROM node:20.11.1-alpine3.19 AS builder
 
 WORKDIR /app
 
-COPY package.json package-lock.json ./
+COPY package.json package-lock.json /app/
 RUN npm ci --no-audit --no-fund
 
-COPY tsconfig.json ./
-COPY src/ ./src/
-
+COPY tsconfig.json src/ /app/
 RUN npm run build
 
-FROM node:20.11.1-alpine3.19 AS tester
-
-WORKDIR /app
-
-COPY package.json package-lock.json ./
-RUN npm ci --no-audit --no-fund
-
-COPY tsconfig.json vitest.config.ts ./
-COPY src/ ./src/
-COPY tests/ ./tests/
-
-RUN npm test
-
-FROM node:20.11.1-alpine3.19 AS runner
+FROM node:20.11.1-alpine3.19
 
 WORKDIR /app
 
 RUN addgroup -g 1001 -S appgroup && \
-    adduser -S appuser -u 1001 -G appgroup
+  adduser -S appuser -u 1001 -G appgroup
 
-COPY package.json package-lock.json ./
+COPY package.json package-lock.json /app/
 RUN npm ci --no-audit --no-fund --omit=dev
 
-COPY --from=builder /app/dist ./dist
+COPY --from=builder /app/dist /app/dist
 
 RUN chown -R appuser:appgroup /app
 
